@@ -78,7 +78,7 @@ class Capitulo2:
         # ==================================================================
         # INTERACCIÓN CON LA PUERTA Y POR TANTO, INICIAR EL CAPÍTULO 3
         # ==================================================================
-        self.salida_rect = pygame.Rect(50, 600, 80, 80)
+        self.salida_rect = pygame.Rect(500, 680, 120, 50)
 
     # ========================
     # ENTRADA AL CAPÍTULO 2
@@ -205,12 +205,30 @@ class Capitulo2:
             self.partida.narrar("NARRADOR: Te sientes despejado y preparado para enfrentarte a Gallito.")
 
 
+    # ============================================================
+    # DISTANCIA
+    # ============================================================
+    def distancia(self, r1, r2):
+        cx1 = r1.x + r1.w // 2
+        cy1 = r1.y + r1.h // 2
+        cx2 = r2.x + r2.w // 2
+        cy2 = r2.y + r2.h // 2
+        return ((cx1 - cx2)**2 + (cy1 - cy2)**2) ** 0.5
+
     # =======
     # UPDATE
     # =======
     def update(self, window, keys):
         self.tiempo += 0.1
         window.blit(self.fondo, (0, 0))
+
+        pygame.draw.rect(
+            window,
+            (255, 0, 0),
+            self.salida_rect,
+            2
+        )
+
         old_pos = self.jugador.copy()
 
         if keys[pygame.K_w]:
@@ -382,12 +400,15 @@ class Capitulo2:
             if not dialogo.visible and len(dialogo.queue) == 0:
                 self.esperando_dialogo_decision = False
         
-        # ================================================================
-        # INTERACCIÓN CON LA PUERTA Y POR TANTO, INICIAR EL CAPÍTULO 3
-        # ================================================================
-        if not self.post_combate and not self.opciones_post_combate_activas and not self.esperando_dialogo_decision:
-            if self.jugador.colliderect(self.salida_rect):
+        # ======================
+        # SALIDA DEL CAPÍTULO
+        # =====================
+        if self.combate_ganado:
+
+            if self.distancia(self.jugador, self.salida_rect) < 70:
+
                 alpha = int((math.sin(self.tiempo * 4) + 1) * 127)
+
                 icono = self.icono_e.copy()
                 icono.set_alpha(alpha)
 
@@ -400,11 +421,5 @@ class Capitulo2:
                 )
 
                 if nueva_pulsacion_e:
-                    self.partida.narrar(
-                        "NARRADOR: Sales de la Peña del Gallo Rojo."
-                    )
-                    return "capitulo3"
-
-        self.e_pulsado_antes = pulsando_e
-        return None
+                    return "final"
 

@@ -83,6 +83,10 @@ while running:
             if ui:
                 ui.handle_event(event)
 
+        elif estado == "final":
+            if ui:
+                ui.handle_event(event)
+
         elif estado == "combate":
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if combate.rect_icono_ayuda.collidepoint(event.pos):
@@ -191,9 +195,16 @@ while running:
             minijuego = MinijuegoCervezas(capitulo2.partida)
             estado = "minijuego_cervezas"
 
-        # Capítulo 3 (cuando exista)
-        elif siguiente_estado == "capitulo3":
-            pass
+        # final bonito
+        elif siguiente_estado == "final":
+            capitulo2.partida.narrar("NARRADOR: Abandonas la Peña del Gallo Rojo y emprendes el camino de vuelta a casa.")
+            capitulo2.partida.narrar("NARRADOR: Las palabras de Gallito siguen resonando en tu cabeza.")
+            capitulo2.partida.narrar("NARRADOR: Durante estas dos noches has comprobado que el problema no está en beber más que los demás.")
+            capitulo2.partida.narrar("NARRADOR: El verdadero reto consiste en saber cuándo parar.")
+            capitulo2.partida.narrar("NARRADOR: Cada decisión tiene consecuencias.")
+            capitulo2.partida.narrar("NARRADOR: Y conocer tus límites puede marcar la diferencia.")
+            capitulo2.partida.narrar("NARRADOR: Gracias por jugar.")
+            estado = "final"
 
     # =====================================
     # MINIJUEGO CERVEZAS (Si se añade)
@@ -211,6 +222,22 @@ while running:
 
             estado = "capitulo2"
 
+    # ================
+    # PANTALLA FINAL
+    # ===============
+    elif estado == "final":
+        window.fill((0, 0, 0))
+        if ui:
+            ui.draw()
+        dialogo = capitulo2.partida.ui.dialogue
+
+        if not dialogo.visible and len(dialogo.queue) == 0:
+            fuente = pygame.font.SysFont("Arial", 42)
+            texto1 = fuente.render("FIN DEL PROTOTIPO", True, (255, 255, 255))
+            texto2 = fuente.render("Gracias por jugar", True, (255, 255, 255))
+            window.blit(texto1, texto1.get_rect(center=(640, 300)))
+            window.blit(texto2, texto2.get_rect(center=(640, 380)))
+            
     # =================
     # COMBATE
     # =================
